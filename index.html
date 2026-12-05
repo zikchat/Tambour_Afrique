@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tambour d’Afrique</title>
+<style>
+:root{--bg:#000;--sf:#141414;--sf2:#1d1d1d;--bd:#2c2c2c;--tx:#f3f3f3;--mu:#9a9a9a;--li:#c8f032;--pk:#ff4fa3;--bl:#3aa7ff;--r:14px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:40px}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em}
+button,input,select{font:inherit;color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{font-weight:900;font-size:20px;letter-spacing:-.03em}.logo b{color:var(--li)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--bd)}
+.tabs button{white-space:nowrap;background:none;border:1px solid var(--bd);border-radius:99px;padding:8px 14px;cursor:pointer}
+.tabs button.on{background:var(--li);color:#000;border-color:var(--li);font-weight:700}
+main{max-width:860px;margin:0 auto;padding:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.btn{background:var(--li);color:#000;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+.btn.g{background:none;color:var(--tx);border:1px solid var(--bd)}
+.btn.s{padding:7px 11px;font-size:14px}
+.btn.d{background:none;color:var(--pk);border:1px solid var(--pk)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.st{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px}
+.st small{color:var(--mu)}.st b{display:block;font-size:20px;margin-top:4px}
+.st.l b{color:var(--li)}.st.p b{color:var(--pk)}.st.b b{color:var(--bl)}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.card h3{font-size:17px;margin-bottom:4px}.card p{color:var(--mu);font-size:14px}
+.card .act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--bl);color:var(--bl);margin-left:6px;vertical-align:middle}
+.tag.ok{border-color:var(--li);color:var(--li)}.tag.no{border-color:var(--pk);color:var(--pk)}
+.empty{text-align:center;color:var(--mu);padding:36px 10px;border:1px dashed var(--bd);border-radius:var(--r)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;margin:10px 0 4px}
+.bars div{flex:1;background:var(--li);border-radius:6px 6px 0 0;min-height:3px;position:relative}
+.bars div:nth-child(odd){background:var(--bl)}
+.lab{display:flex;gap:10px;color:var(--mu);font-size:12px}.lab span{flex:1;text-align:center}
+.auth{max-width:380px;margin:8vh auto 0;padding:16px}
+.auth h1{font-size:34px;margin-bottom:6px}.auth h1 b{color:var(--li)}
+.auth p{color:var(--mu);margin-bottom:18px}
+label{display:block;font-size:14px;color:var(--mu);margin:12px 0 4px}
+input,select{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:16px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--bl);outline-offset:1px}
+.err{color:var(--pk);margin-top:10px;min-height:20px;font-size:14px}
+.sw{display:flex;gap:8px;margin-bottom:6px}.sw button{flex:1}
+#modal{position:fixed;inset:0;background:#000c;display:none;align-items:flex-end;justify-content:center;z-index:9}
+#modal.on{display:flex}
+#modal .box{background:var(--sf);border:1px solid var(--bd);border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:18px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.plan{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:16px}
+.plan.cur{border-color:var(--li)}.plan h3{color:var(--pk)}.plan .pr{font-size:24px;font-weight:800;margin:6px 0}
+.plan ul{padding-left:18px;color:var(--mu);font-size:14px;margin-bottom:12px}
+.note{background:var(--sf2);border-left:3px solid var(--bl);padding:10px 12px;border-radius:8px;color:var(--mu);font-size:14px;margin-bottom:14px}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}.card:hover{border-color:var(--li)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(+n||0).toLocaleString('fr-FR')+' FCFA';
+const PL={essai:{n:'Essai gratuit',p:0,max:1e9},starter:{n:'Starter',p:2500,max:20},pro:{n:'Pro',p:5000,max:100},business:{n:'Business',p:10000,max:1e9}};
+const E={
+clients:{t:'Clients',f:[['nom','Nom'],['tel','Téléphone'],['email','E-mail'],['type','Type',['Artiste','Client','Label']]]},
+sessions:{t:'Séances studio',f:[['client','Client'],['date','Date','date'],['heure','Heure','time'],['prix','Prix (FCFA)','number'],['statut','Statut',['Réservée','Terminée','Annulée']]]},
+orders:{t:'Commandes',f:[['client','Client'],['titre','Titre de la commande'],['prix','Prix (FCFA)','number'],['statut','Statut',['En cours','Livrée','Payée']]]},
+invoices:{t:'Factures',f:[['client','Client'],['desc','Description'],['montant','Montant (FCFA)','number'],['statut','Statut',['À payer','Payée']]]},
+files:{t:'Fichiers livrés',f:[['nom','Nom du fichier'],['client','Client'],['lien','Lien (Drive, WeTransfer…)','url'],['type','Type',['Audio','Projet FL Studio','Autre']]]},
+collabs:{t:'Collaborations',f:[['projet','Projet'],['partenaire','Partenaire'],['part','Part (%)','number'],['statut','Statut',['En cours','Terminée']]]}
+};
+const NAV=[['home','Accueil'],['clients','Clients'],['sessions','Séances'],['orders','Commandes'],['invoices','Factures'],['files','Fichiers'],['collabs','Collabs'],['plans','Abonnement']];
+function load(){try{return JSON.parse(localStorage.getItem('tb'))||{users:[],d:{},me:null}}catch(e){return{users:[],d:{},me:null}}}
+let db=load(),view='home',mode='in',err='';
+function save(){try{localStorage.setItem('tb',JSON.stringify(db))}catch(e){alert('Enregistrement impossible : le stockage du navigateur est bloqué.')}}
+const me=()=>db.users.find(u=>u.id===db.me);
+const D=()=>db.d[db.me]||(db.d[db.me]={clients:[],sessions:[],orders:[],invoices:[],files:[],collabs:[]});
+const live=u=>u.role==='admin'||(!u.off&&u.exp>Date.now());
+async function hash(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tb:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'x'+btoa(p)}}
+function setMode(m){mode=m;err='';render()}
+async function auth(){
+ const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,h=await hash(pw);
+ if(!/^\S+@\S+\.\S+$/.test(em)){err='Entrez une adresse e-mail valide.';return render()}
+ if(mode==='up'){
+  const nom=$('#nm').value.trim();
+  if(!nom){err='Entrez votre nom.';return render()}
+  if(pw.length<6){err='Le mot de passe doit avoir au moins 6 caractères.';return render()}
+  if(db.users.some(u=>u.email===em)){err='Cette adresse e-mail a déjà un compte. Connectez-vous.';return render()}
+  const u={id:'u'+Date.now(),nom,email:em,h,role:db.users.length?'user':'admin',plan:'essai',exp:Date.now()+14*864e5,off:false,c:Date.now()};
+  db.users.push(u);db.me=u.id;
+ }else{
+  const u=db.users.find(x=>x.email===em&&x.h===h);
+  if(!u){err='E-mail ou mot de passe incorrect.';return render()}
+  db.me=u.id;
+ }
+ err='';view='home';save();render();
+}
+function out(){db.me=null;save();render()}
+function go(v){view=v;render();scrollTo(0,0)}
+function authHTML(){return `<div class="auth"><h1>Tambour <b>d’Afrique</b></h1><p>Gérez votre studio, vos clients et vos revenus au même endroit. 14 jours d’essai gratuit.</p>
+<div class="sw"><button class="btn ${mode==='in'?'':'g'}" onclick="setMode('in')">Connexion</button><button class="btn ${mode==='up'?'':'g'}" onclick="setMode('up')">Inscription</button></div>
+${mode==='up'?'<label for="nm">Votre nom</label><input id="nm" autocomplete="name">':''}
+<label for="em">E-mail</label><input id="em" type="email" autocomplete="email">
+<label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}">
+<div class="err" role="alert">${err}</div>
+<button class="btn" style="width:100%;margin-top:6px" onclick="auth()">${mode==='up'?'Créer mon compte':'Se connecter'}</button></div>`}
+function revenue(){
+ const d=D(),items=[];
+ d.invoices.filter(x=>x.statut==='Payée').forEach(x=>items.push([x.d,+x.montant||0]));
+ d.orders.filter(x=>x.statut==='Payée').forEach(x=>items.push([x.d,+x.prix||0]));
+ return items}
+function home(){
+ const d=D(),rv=revenue(),tot=rv.reduce((a,b)=>a+b[1],0);
+ const due=d.invoices.filter(x=>x.statut==='À payer').reduce((a,x)=>a+(+x.montant||0),0);
+ const today=new Date().toISOString().slice(0,10);
+ const next=d.sessions.filter(x=>x.statut==='Réservée'&&x.date>=today).length;
+ const run=d.orders.filter(x=>x.statut==='En cours').length;
+ const ms=[];for(let i=5;i>=0;i--){const t=new Date();t.setDate(1);t.setMonth(t.getMonth()-i);ms.push(t)}
+ const vals=ms.map(m=>rv.filter(r=>{const x=new Date(r[0]);return x.getMonth()===m.getMonth()&&x.getFullYear()===m.getFullYear()}).reduce((a,b)=>a+b[1],0));
+ const mx=Math.max(...vals,1);
+ return `<h2 style="margin-bottom:12px">Bonjour ${esc(me().nom.split(' ')[0])}</h2>
+<div class="grid"><div class="st l"><small>Encaissé</small><b>${fmt(tot)}</b></div><div class="st p"><small>À encaisser</small><b>${fmt(due)}</b></div><div class="st b"><small>Séances à venir</small><b>${next}</b></div><div class="st"><small>Commandes en cours</small><b>${run}</b></div><div class="st"><small>Clients</small><b>${d.clients.length}</b></div></div>
+<div class="card"><h3>Revenus des 6 derniers mois</h3><div class="bars">${vals.map(v=>`<div style="height:${Math.max(3,v/mx*100)}%" title="${fmt(v)}"></div>`).join('')}</div><div class="lab">${ms.map(m=>`<span>${m.toLocaleDateString('fr-FR',{month:'short'})}</span>`).join('')}</div></div>
+${d.clients.length?'':'<div class="empty">Commencez par ajouter votre premier client.<br><br><button class="btn" onclick="go(\'clients\')">Ajouter un client</button></div>'}`}
+function list(k){
+ const c=E[k],items=D()[k];
+ return `<div class="row"><h2>${c.t}</h2><button class="btn" onclick="form('${k}')">Ajouter</button></div>
+${k==='files'?'<div class="note">Collez ici le lien de partage de vos fichiers (Google Drive, WeTransfer…). L’envoi direct de fichiers demande un serveur de stockage, prévu dans la version suivante.</div>':''}
+${items.length?items.slice().reverse().map(x=>{
+ const st=x.statut,cls=st==='Payée'||st==='Livrée'||st==='Terminée'?'ok':st==='Annulée'||st==='À payer'?'no':'';
+ return `<div class="card"><h3>${esc(x[c.f[0][0]]||x[c.f[1][0]])}${k==='invoices'?' <span class="tag">'+esc(x.num)+'</span>':''}${st?`<span class="tag ${cls}">${esc(st)}</span>`:''}</h3>
+ ${c.f.slice(1).filter(f=>f[0]!=='statut'&&x[f[0]]).map(f=>`<p>${f[1].split(' (')[0]} : ${f[2]==='number'&&f[0]!=='part'?fmt(x[f[0]]):f[2]==='url'?`<a style="color:var(--bl)" href="${esc(x[f[0]])}" target="_blank" rel="noopener">${esc(x[f[0]])}</a>`:esc(x[f[0]])}${f[0]==='part'?' %':''}</p>`).join('')}
+ <div class="act"><button class="btn g s" onclick="form('${k}','${x.id}')">Modifier</button>${k==='invoices'?`<button class="btn g s" onclick="printInv('${x.id}')">Imprimer</button>`:''}<button class="btn d s" onclick="del('${k}','${x.id}')">Supprimer</button></div></div>`}).join(''):`<div class="empty">Rien ici pour l’instant. Appuyez sur « Ajouter ».</div>`}`}
+function form(k,id){
+ const c=E[k],x=id?D()[k].find(i=>i.id===id):{},cl=D().clients.map(i=>`<option value="${esc(i.nom)}">`).join('');
+ $('#mbox').innerHTML=`<h2 style="margin-bottom:6px">${id?'Modifier':'Ajouter'}</h2><datalist id="cl">${cl}</datalist>
+${c.f.map(f=>f[2]&&Array.isArray(f[2])?`<label>${f[1]}</label><select id="f_${f[0]}">${f[2].map(o=>`<option ${x[f[0]]===o?'selected':''}>${o}</option>`).join('')}</select>`:`<label>${f[1]}</label><input id="f_${f[0]}" type="${f[2]||'text'}" ${f[0]==='client'?'list="cl"':''} ${f[2]==='number'?'inputmode="decimal" min="0"':''} value="${esc(x[f[0]])}">`).join('')}
+<div class="err" id="fe" role="alert"></div>
+<div class="row" style="margin:10px 0 0"><button class="btn g" onclick="closeM()">Annuler</button><button class="btn" onclick="saveF('${k}','${id||''}')">Enregistrer</button></div>`;
+ $('#modal').classList.add('on')}
+function closeM(){$('#modal').classList.remove('on')}
+function saveF(k,id){
+ const c=E[k],d=D(),o={};
+ c.f.forEach(f=>o[f[0]]=$('#f_'+f[0]).value.trim());
+ if(!o[c.f[0][0]]){$('#fe').textContent='Le champ « '+c.f[0][1]+' » est obligatoire.';return}
+ if(k==='clients'&&!id&&d.clients.length>=PL[me().plan].max){$('#fe').textContent='Limite de votre offre atteinte. Passez à une offre supérieure.';return}
+ if(id)Object.assign(d[k].find(i=>i.id===id),o);
+ else{o.id='i'+Date.now()+Math.floor(Math.random()*999);o.d=new Date().toISOString();if(k==='invoices')o.num='F-'+Date.now().toString().slice(-6);d[k].push(o)}
+ save();closeM();render()}
+function del(k,id){if(confirm('Supprimer cet élément ?')){db.d[db.me][k]=D()[k].filter(i=>i.id!==id);save();render()}}
+function printInv(id){
+ const x=D().invoices.find(i=>i.id===id),w=window.open('','_blank');
+ if(!w){alert('Autorisez les fenêtres pop-up pour imprimer.');return}
+ w.document.write(`<title>${esc(x.num)}</title><body style="font:16px system-ui;max-width:600px;margin:40px auto"><h1>Facture ${esc(x.num)}</h1><p>${esc(me().nom)}<br>${new Date(x.d).toLocaleDateString('fr-FR')}</p><hr><p><b>Client :</b> ${esc(x.client)}</p><p>${esc(x.desc)}</p><h2>Total : ${fmt(x.montant)}</h2><p>Statut : ${esc(x.statut)}</p>`);
+ w.document.close();w.print()}
+function plans(){
+ const u=me(),left=Math.ceil((u.exp-Date.now())/864e5);
+ const feat={starter:['20 clients','Toutes les fonctions de base'],pro:['100 clients','Toutes les fonctions'],business:['Clients illimités','Toutes les fonctions']};
+ return `<h2 style="margin-bottom:10px">Abonnement</h2>
+<div class="note">${u.role==='admin'?'Compte administrateur : accès illimité.':left>0?`Offre actuelle : <b>${PL[u.plan].n}</b>. Il reste ${left} jour${left>1?'s':''}.`:'Votre période est terminée. Choisissez une offre pour continuer.'}<br>Paiement simulé dans cette version : aucun argent n’est prélevé.</div>
+<div class="plans">${['starter','pro','business'].map(p=>`<div class="plan ${u.plan===p&&left>0?'cur':''}"><h3>${PL[p].n}</h3><div class="pr">${fmt(PL[p].p)}<small style="font-size:13px;color:var(--mu)"> /mois</small></div><ul>${feat[p].map(f=>`<li>${f}</li>`).join('')}</ul><button class="btn" style="width:100%" onclick="subscribe('${p}')">${u.plan===p&&left>0?'Renouveler 30 jours':'Choisir'}</button></div>`).join('')}</div>`}
+function subscribe(p){
+ if(!confirm('Activer l’offre '+PL[p].n+' pour 30 jours (paiement simulé) ?'))return;
+ const u=me();u.plan=p;u.exp=Math.max(Date.now(),u.exp)+30*864e5;u.off=false;save();render()}
+function admin(){
+ const us=db.users,mrr=us.filter(u=>live(u)&&u.plan!=='essai'&&u.role!=='admin').reduce((a,u)=>a+PL[u.plan].p,0);
+ return `<h2 style="margin-bottom:12px">Administration</h2>
+<div class="grid"><div class="st b"><small>Utilisateurs</small><b>${us.length}</b></div><div class="st l"><small>Abonnés payants</small><b>${us.filter(u=>live(u)&&u.plan!=='essai'&&u.role!=='admin').length}</b></div><div class="st p"><small>Revenu mensuel</small><b>${fmt(mrr)}</b></div></div>
+${us.map(u=>`<div class="card"><h3>${esc(u.nom)}${u.role==='admin'?'<span class="tag">Admin</span>':''}<span class="tag ${live(u)?'ok':'no'}">${u.off?'Suspendu':live(u)?'Actif':'Expiré'}</span></h3><p>${esc(u.email)} · ${PL[u.plan].n} · expire le ${new Date(u.exp).toLocaleDateString('fr-FR')}</p>
+${u.role==='admin'?'':`<div class="act"><select style="width:auto" onchange="setPlan('${u.id}',this.value)">${Object.keys(PL).map(p=>`<option value="${p}" ${u.plan===p?'selected':''}>${PL[p].n}</option>`).join('')}</select><button class="btn g s" onclick="extend('${u.id}')">+30 jours</button><button class="btn d s" onclick="susp('${u.id}')">${u.off?'Réactiver':'Suspendre'}</button></div>`}</div>`).join('')}`}
+function setPlan(id,p){db.users.find(u=>u.id===id).plan=p;save();render()}
+function extend(id){const u=db.users.find(x=>x.id===id);u.exp=Math.max(Date.now(),u.exp)+30*864e5;save();render()}
+function susp(id){const u=db.users.find(x=>x.id===id);u.off=!u.off;save();render()}
+function render(){
+ const u=me(),app=$('#app');
+ if(!u){app.innerHTML=authHTML();return}
+ if(!live(u)&&view!=='plans')view='plans';
+ const nav=NAV.concat(u.role==='admin'?[['admin','Admin']]:[]);
+ const body=view==='home'?home():view==='plans'?plans():view==='admin'&&u.role==='admin'?admin():E[view]?list(view):home();
+ app.innerHTML=`<div class="top"><div class="logo">Tambour <b>d’Afrique</b></div><button class="btn g s" onclick="out()">Déconnexion</button></div>
+<nav class="tabs">${nav.map(n=>`<button class="${view===n[0]?'on':''}" onclick="go('${n[0]}')">${n[1]}</button>`).join('')}</nav><main>${body}</main>`}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+render();
+</script>
+</body>
+</html>
